@@ -15,6 +15,10 @@ import org.springframework.core.annotation.Order;
 
 import br.com.carrental.cliente.Cliente;
 import br.com.carrental.cliente.ClienteRepository;
+import br.com.carrental.financeiro.CategoriaLancamento;
+import br.com.carrental.financeiro.Lancamento;
+import br.com.carrental.financeiro.LancamentoRepository;
+import br.com.carrental.financeiro.TipoLancamento;
 import br.com.carrental.locacao.Locacao;
 import br.com.carrental.locacao.LocacaoRepository;
 import br.com.carrental.locacao.StatusLocacao;
@@ -164,6 +168,89 @@ public class DadosFicticios {
 
             locacaoRepository.saveAll(locacoes);
             log.info("Perfil dev: {} locações fictícias cadastradas.", locacoes.size());
+        };
+    }
+
+    @Bean
+    @Order(4)
+    ApplicationRunner popularLancamentos(
+            LancamentoRepository lancamentoRepository,
+            LocacaoRepository locacaoRepository) {
+        return args -> {
+            if (lancamentoRepository.count() > 0) {
+                return;
+            }
+
+            List<Lancamento> lancamentos = new java.util.ArrayList<>();
+            List<Locacao> finalizadas = locacaoRepository
+                    .filtrar(StatusLocacao.FINALIZADA, false, false, LocalDate.now(), "", "", "",
+                            org.springframework.data.domain.Pageable.unpaged())
+                    .getContent();
+
+            // Receitas automáticas vinculadas às locações finalizadas existentes.
+            for (Locacao locacao : finalizadas) {
+                if (locacao.getDataDevolucao() != null) {
+                    BigDecimal valor = locacao.getValorFinal() != null
+                            ? locacao.getValorFinal()
+                            : locacao.getValorPrevisto();
+                    lancamentos.add(new Lancamento(
+                            TipoLancamento.RECEITA,
+                            CategoriaLancamento.LOCACAO,
+                            "Locação #" + locacao.getId() + " — " + locacao.getVeiculo().getModelo()
+                                    + " (" + locacao.getVeiculo().getPlaca() + ")",
+                            valor,
+                            locacao.getDataDevolucao(),
+                            locacao));
+                }
+            }
+
+            // Movimentações manuais ao longo dos últimos 6 meses para o financeiro e o painel.
+            LocalDate hoje = LocalDate.now();
+            for (int mesesAtras = 0; mesesAtras < 6; mesesAtras++) {
+                LocalDate baseMes = hoje.minusMonths(mesesAtras).withDayOfMonth(1);
+                LocalDate dataReceita = baseMes.plusDays(8);
+                LocalDate dataManutencao = baseMes.plusDays(12);
+                LocalDate dataSeguro = baseMes.plusDays(4);
+                LocalDate dataMulta = baseMes.plusDays(18);
+
+                if (mesesAtras > 0) {
+                    lancamentos.add(new Lancamento(
+                            TipoLancamento.RECEITA,
+                            CategoriaLancamento.LOCACAO,
+                            "Receita consolidada de locações — mês " + baseMes.getMonthValue() + "/" + baseMes.getYear(),
+                            new BigDecimal(2400 + (5 - mesesAtras) * 320),
+                            dataReceita));
+                }
+                if (mesesAtras % 2 == 0) {
+                    lancamentos.add(new Lancamento(
+                            TipoLancamento.RECEITA,
+                            CategoriaLancamento.MULTA,
+                            "Taxa de devolução fora do prazo",
+                            new BigDecimal("180.00"),
+                            dataMulta.isAfter(hoje) ? hoje : dataMulta));
+                }
+                lancamentos.add(new Lancamento(
+                        TipoLancamento.DESPESA,
+                        CategoriaLancamento.SEGURO,
+                        "Parcela mensal do seguro da frota",
+                        new BigDecimal("950.00"),
+                        dataSeguro.isAfter(hoje) ? hoje : dataSeguro));
+                lancamentos.add(new Lancamento(
+                        TipoLancamento.DESPESA,
+                        CategoriaLancamento.MANUTENCAO,
+                        "Revisão preventiva e troca de óleo",
+                        new BigDecimal(420 + mesesAtras * 65),
+                        dataManutencao.isAfter(hoje) ? hoje : dataManutencao));
+                lancamentos.add(new Lancamento(
+                        TipoLancamento.DESPESA,
+                        CategoriaLancamento.LIMPEZA,
+                        "Higienização e lavagem dos veículos",
+                        new BigDecimal("210.00"),
+                        baseMes.plusDays(1).isAfter(hoje) ? hoje : baseMes.plusDays(1)));
+            }
+
+            lancamentoRepository.saveAll(lancamentos);
+            log.info("Perfil dev: {} lançamentos financeiros fictícios cadastrados.", lancamentos.size());
         };
     }
 

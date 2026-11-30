@@ -37,4 +37,28 @@ public interface LocacaoRepository extends JpaRepository<Locacao, Long> {
             @Param("buscaCpf") String buscaCpf,
             @Param("buscaPlaca") String buscaPlaca,
             Pageable pageable);
+
+    long countByStatus(StatusLocacao status);
+
+    long countByStatusAndDataPrevistaDevolucaoBefore(StatusLocacao status, LocalDate data);
+
+    @Query("""
+            SELECT COUNT(l) FROM Locacao l
+            WHERE l.status = :status
+              AND (CAST(:inicio AS date) IS NULL OR l.dataDevolucao >= :inicio)
+              AND (CAST(:fim AS date) IS NULL OR l.dataDevolucao <= :fim)
+            """)
+    long contarPorStatusEDataDevolucao(
+            @Param("status") StatusLocacao status,
+            @Param("inicio") LocalDate inicio,
+            @Param("fim") LocalDate fim);
+
+    @Query("""
+            SELECT COUNT(l) FROM Locacao l
+            WHERE (CAST(:inicio AS date) IS NULL OR l.dataRetirada >= :inicio)
+              AND (CAST(:fim AS date) IS NULL OR l.dataRetirada <= :fim)
+            """)
+    long contarPorDataRetirada(
+            @Param("inicio") LocalDate inicio,
+            @Param("fim") LocalDate fim);
 }

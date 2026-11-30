@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.carrental.cliente.Cliente;
 import br.com.carrental.cliente.ClienteService;
+import br.com.carrental.financeiro.LancamentoService;
+import br.com.carrental.locacao.dto.DevolucaoRequest;
 import br.com.carrental.locacao.dto.LocacaoRequest;
 import br.com.carrental.locacao.dto.LocacaoResponse;
 import br.com.carrental.shared.exception.ConflitoException;
@@ -21,7 +23,6 @@ import br.com.carrental.shared.util.Texto;
 import br.com.carrental.veiculo.SituacaoVeiculo;
 import br.com.carrental.veiculo.Veiculo;
 import br.com.carrental.veiculo.VeiculoService;
-import br.com.carrental.locacao.dto.DevolucaoRequest;
 
 @Service
 @Transactional(readOnly = true)
@@ -30,14 +31,17 @@ public class LocacaoService {
     private final LocacaoRepository repository;
     private final ClienteService clienteService;
     private final VeiculoService veiculoService;
+    private final LancamentoService lancamentoService;
 
     public LocacaoService(
             LocacaoRepository repository,
             ClienteService clienteService,
-            VeiculoService veiculoService) {
+            VeiculoService veiculoService,
+            LancamentoService lancamentoService) {
         this.repository = repository;
         this.clienteService = clienteService;
         this.veiculoService = veiculoService;
+        this.lancamentoService = lancamentoService;
     }
 
     @Transactional
@@ -125,8 +129,26 @@ public class LocacaoService {
 
         locacao.devolver(request.dataDevolucao(), valorFinal);
         locacao.getVeiculo().alterarSituacao(request.situacaoVeiculo());
+        lancamentoService.registrarReceitaDeLocacao(locacao);
 
         return LocacaoResponse.de(locacao);
+    }
+
+    public ResumoLocacoes consultarResumoIndicadores(LocalDate dataInicio, LocalDate dataFim) {
+        LocalDate hoje = LocalDate.now();
+        long abertas = repository.countByStatus(StatusLocacao.ABERTA);
+        long atrasadas = repository.countByStatusAndDataPrevistaDevolucaoBefore(StatusLocacao.ABERTA, hoje);
+        long finalizadasNoPeriodo = repository.contarPorStatusEDataDevolucao(
+                StatusLocacao.FINALIZADA, dataInicio, dataFim);
+        long registradasNoPeriodo = repository.contarPorDataRetirada(dataInicio, dataFim);
+        return new ResumoLocacoes(abertas, atrasadas, finalizadasNoPeriodo, registradasNoPeriodo);
+    }
+
+    public record ResumoLocacoes(
+            long abertas,
+            long atrasadas,
+            long finalizadasNoPeriodo,
+            long registradasNoPeriodo) {
     }
 
     private static void validarDatas(LocalDate dataRetirada, LocalDate dataPrevistaDevolucao) {
