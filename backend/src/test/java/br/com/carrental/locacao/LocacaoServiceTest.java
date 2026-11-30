@@ -26,6 +26,8 @@ import org.springframework.data.domain.Pageable;
 
 import br.com.carrental.cliente.Cliente;
 import br.com.carrental.cliente.ClienteService;
+import br.com.carrental.financeiro.LancamentoService;
+import br.com.carrental.locacao.dto.DevolucaoRequest;
 import br.com.carrental.locacao.dto.LocacaoRequest;
 import br.com.carrental.locacao.dto.LocacaoResponse;
 import br.com.carrental.shared.exception.ConflitoException;
@@ -35,7 +37,6 @@ import br.com.carrental.veiculo.CategoriaVeiculo;
 import br.com.carrental.veiculo.SituacaoVeiculo;
 import br.com.carrental.veiculo.Veiculo;
 import br.com.carrental.veiculo.VeiculoService;
-import br.com.carrental.locacao.dto.DevolucaoRequest;
 
 @ExtendWith(MockitoExtension.class)
 class LocacaoServiceTest {
@@ -48,6 +49,9 @@ class LocacaoServiceTest {
 
     @Mock
     private VeiculoService veiculoService;
+
+    @Mock
+    private LancamentoService lancamentoService;
 
     @InjectMocks
     private LocacaoService service;
@@ -301,6 +305,7 @@ class LocacaoServiceTest {
         assertThat(resposta.dataDevolucao()).isEqualTo(LocalDate.of(2026, 11, 14));
         assertThat(resposta.valorFinal()).isEqualByComparingTo("480.00");
         assertThat(veiculo.getSituacao()).isEqualTo(SituacaoVeiculo.DISPONIVEL);
+        verify(lancamentoService).registrarReceitaDeLocacao(locacao);
     }
 
     @Test
@@ -356,6 +361,7 @@ class LocacaoServiceTest {
             new DevolucaoRequest(LocalDate.of(2026, 11, 15), SituacaoVeiculo.DISPONIVEL)))
             .isInstanceOf(ConflitoException.class)
             .hasMessageContaining("aberta");
+        verify(lancamentoService, never()).registrarReceitaDeLocacao(any());
     }
 
     @Test

@@ -25,6 +25,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import br.com.carrental.TestcontainersConfiguration;
 import br.com.carrental.cliente.Cliente;
 import br.com.carrental.cliente.ClienteRepository;
+import br.com.carrental.financeiro.CategoriaLancamento;
+import br.com.carrental.financeiro.Lancamento;
+import br.com.carrental.financeiro.LancamentoRepository;
+import br.com.carrental.financeiro.TipoLancamento;
 import br.com.carrental.veiculo.CategoriaVeiculo;
 import br.com.carrental.veiculo.SituacaoVeiculo;
 import br.com.carrental.veiculo.Veiculo;
@@ -41,6 +45,9 @@ class LocacaoControllerIntegrationTest {
 
     @Autowired
     private LocacaoRepository locacaoRepository;
+
+    @Autowired
+    private LancamentoRepository lancamentoRepository;
 
     @Autowired
     private ClienteRepository clienteRepository;
@@ -64,6 +71,7 @@ class LocacaoControllerIntegrationTest {
 
     @AfterEach
     void limparTabelas() {
+        lancamentoRepository.deleteAll();
         locacaoRepository.deleteAll();
         veiculoRepository.deleteAll();
         clienteRepository.deleteAll();
@@ -303,6 +311,15 @@ class LocacaoControllerIntegrationTest {
 
         Veiculo atualizado = veiculoRepository.findById(veiculoDisponivel.getId()).orElseThrow();
         assertThat(atualizado.getSituacao()).isEqualTo(SituacaoVeiculo.DISPONIVEL);
+
+        var lancamentos = lancamentoRepository.findAll();
+        assertThat(lancamentos).hasSize(1);
+        Lancamento receita = lancamentos.getFirst();
+        assertThat(receita.getTipo()).isEqualTo(TipoLancamento.RECEITA);
+        assertThat(receita.getCategoria()).isEqualTo(CategoriaLancamento.LOCACAO);
+        assertThat(receita.getValor()).isEqualByComparingTo("480.00");
+        assertThat(receita.getData()).isEqualTo(devolucao);
+        assertThat(receita.isAutomatico()).isTrue();
     }
 
     @Test
