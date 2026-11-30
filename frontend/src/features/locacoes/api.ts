@@ -104,6 +104,7 @@ export function useRegistrarLocacao() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: chaves.todos }),
         queryClient.invalidateQueries({ queryKey: ['veiculos'] }),
+        queryClient.invalidateQueries({ queryKey: ['indicadores'] }),
       ])
     },
   })
@@ -118,6 +119,8 @@ export function useDevolverLocacao() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: chaves.todos }),
         queryClient.invalidateQueries({ queryKey: ['veiculos'] }),
+        queryClient.invalidateQueries({ queryKey: ['lancamentos'] }),
+        queryClient.invalidateQueries({ queryKey: ['indicadores'] }),
       ])
     },
   })

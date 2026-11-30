@@ -1,6 +1,8 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 
 import { ClientesPage } from '@/features/clientes/pages/ClientesPage'
+import { FinanceiroPage } from '@/features/financeiro/pages/FinanceiroPage'
+import { PainelPage } from '@/features/indicadores/pages/PainelPage'
 import { LocacoesPage } from '@/features/locacoes/pages/LocacoesPage'
 import { DisponibilidadePage } from '@/features/veiculos/pages/DisponibilidadePage'
 import { VeiculosPage } from '@/features/veiculos/pages/VeiculosPage'
@@ -16,12 +18,13 @@ export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
-      // Enquanto o painel de indicadores não existe, a página inicial é a de clientes.
-      { index: true, element: <Navigate to="/clientes" replace /> },
+      { index: true, element: <Navigate to="/painel" replace /> },
+      { path: 'painel', element: <PainelPage /> },
       { path: 'clientes', element: <ClientesPage /> },
       { path: 'veiculos', element: <VeiculosPage /> },
       { path: 'disponibilidade', element: <DisponibilidadePage /> },
       { path: 'locacoes', element: <LocacoesPage /> },
+      { path: 'financeiro', element: <FinanceiroPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

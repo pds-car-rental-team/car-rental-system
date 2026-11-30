@@ -69,6 +69,7 @@ Ficam em `frontend/src/components/`. Use estes antes de criar qualquer coisa.
 | `Select` | Lista de seleção padrão. **Nunca use `<select>` do HTML.** Em formulário, dentro de um `Field` (passe o `id` do `FieldLabel`) |
 | `SearchableSelect` | Lista de seleção (`Popover` do Radix) com campo de busca no topo e rolagem interna própria (`max-h-56`). Use em formulários no lugar de `Select` quando a lista vier de cadastros que crescem (ex.: clientes, veículos) |
 | `FilterSelect` | Filtro de listagem por opção fixa (situação, categoria…), ao lado do `SearchInput`; já inclui a opção "Todas…" |
+| `PeriodFilter` | Filtro compacto de período com botão único e `Popover` (atalhos rápidos + datas personalizadas), usado no `PageHeader` |
 | `DataTable` | Tabela de listagem; já trata carregando, erro, vazio e dados; rola por dentro com cabeçalho fixo. Colunas curtas (CPF, placa, valor, selo) recebem `largura: 'w-40'`; as demais dividem o que sobra, e nada muda de lugar quando os dados mudam |
 | `BotaoEditar`, `BotaoExcluir` | Ações da linha: lápis e lixeira vermelha, já com `Tooltip` |
 | `Tooltip` | Dica ao passar o mouse ou focar. Obrigatória em todo botão só com ícone: `<Tooltip texto="Editar"><Button … /></Tooltip>` |
