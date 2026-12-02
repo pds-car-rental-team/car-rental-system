@@ -1,0 +1,107 @@
+classDiagram
+    direction LR
+
+    class Cliente {
+        -Long id
+        -String nome
+        -String cpf
+        -String email
+        -String telefone
+        -Instant criadoEm
+        -Instant atualizadoEm
+        +atualizar(nome, cpf, email, telefone) void
+    }
+
+    class Veiculo {
+        -Long id
+        -String placa
+        -String modelo
+        -CategoriaVeiculo categoria
+        -BigDecimal valorDiaria
+        -SituacaoVeiculo situacao
+        -Instant criadoEm
+        -Instant atualizadoEm
+        +atualizar(placa, modelo, categoria, valorDiaria, situacao) void
+        +alterarSituacao(novaSituacao) void
+    }
+
+    class Locacao {
+        -Long id
+        -LocalDate dataRetirada
+        -LocalDate dataPrevistaDevolucao
+        -LocalDate dataDevolucao
+        -BigDecimal valorDiaria
+        -BigDecimal valorPrevisto
+        -BigDecimal valorFinal
+        -StatusLocacao status
+        -Instant criadoEm
+        -Instant atualizadoEm
+        +estaAtrasada(referencia) boolean
+        +devolver(dataDevolucao, valorFinal) void
+    }
+
+    class Lancamento {
+        -Long id
+        -TipoLancamento tipo
+        -CategoriaLancamento categoria
+        -String descricao
+        -BigDecimal valor
+        -LocalDate data
+        -Instant criadoEm
+        -Instant atualizadoEm
+        +isAutomatico() boolean
+    }
+
+    class CategoriaVeiculo {
+        <<enumeration>>
+        ECONOMICO
+        HATCH
+        SEDAN
+        SUV
+        UTILITARIO
+    }
+
+    class SituacaoVeiculo {
+        <<enumeration>>
+        DISPONIVEL
+        ALUGADO
+        EM_MANUTENCAO
+    }
+
+    class StatusLocacao {
+        <<enumeration>>
+        ABERTA
+        FINALIZADA
+        CANCELADA
+    }
+
+    class TipoLancamento {
+        <<enumeration>>
+        RECEITA
+        DESPESA
+    }
+
+    class CategoriaLancamento {
+        <<enumeration>>
+        LOCACAO
+        MULTA
+        OUTRAS_RECEITAS
+        MANUTENCAO
+        SEGURO
+        COMBUSTIVEL
+        LIMPEZA
+        IMPOSTO
+        OUTRAS_DESPESAS
+        +pertenceAoTipo(tipo) boolean
+    }
+
+    Cliente "1" --> "0..*" Locacao : realiza
+    Veiculo "1" --> "0..*" Locacao : alugado em
+    Locacao "0..1" <-- "0..1" Lancamento : gera receita automatica
+
+    Veiculo --> CategoriaVeiculo
+    Veiculo --> SituacaoVeiculo
+    Locacao --> StatusLocacao
+    Lancamento --> TipoLancamento
+    Lancamento --> CategoriaLancamento
+    CategoriaLancamento --> TipoLancamento

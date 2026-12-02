@@ -1,0 +1,40 @@
+flowchart TB
+    subgraph FE["Frontend — React 19 + TypeScript + Vite"]
+        direction TB
+        LAYOUT["AppLayout & Router"]
+        F_CLI["features/clientes"]
+        F_VEI["features/veiculos\n(Cadastro + Disponibilidade)"]
+        F_LOC["features/locacoes\n(Locações + Devolução)"]
+        F_FIN["features/financeiro"]
+        F_IND["features/indicadores\n(Painel)"]
+        HTTP["lib/http + TanStack Query"]
+
+        LAYOUT --> F_CLI & F_VEI & F_LOC & F_FIN & F_IND
+        F_CLI & F_VEI & F_LOC & F_FIN & F_IND --> HTTP
+    end
+
+    subgraph BE["Backend — Spring Boot 4 (br.com.carrental)"]
+        direction TB
+        M_CLI["cliente\n/api/v1/clientes"]
+        M_VEI["veiculo\n/api/v1/veiculos"]
+        M_LOC["locacao\n/api/v1/locacoes"]
+        M_FIN["financeiro\n/api/v1/lancamentos"]
+        M_IND["indicador\n/api/v1/indicadores"]
+        M_SHA["shared\n(exceções, paginação, validações)"]
+
+        M_LOC --> M_CLI
+        M_LOC --> M_VEI
+        M_LOC --> M_FIN
+        M_IND --> M_VEI
+        M_IND --> M_LOC
+        M_IND --> M_FIN
+
+        M_CLI & M_VEI & M_LOC & M_FIN & M_IND -.-> M_SHA
+    end
+
+    subgraph DB["Persistência"]
+        PG[("PostgreSQL 17\n+ Flyway Migrations")]
+    end
+
+    HTTP -- "REST / JSON\n(Proxy Vite /api)" --> M_CLI & M_VEI & M_LOC & M_FIN & M_IND
+    M_CLI & M_VEI & M_LOC & M_FIN & M_IND -- "Spring Data JPA / JDBC" --> PG
