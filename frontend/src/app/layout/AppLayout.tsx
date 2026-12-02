@@ -1,7 +1,32 @@
-import { CarFrontIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 
 import { cn } from '@/lib/utils'
+
+function IconeKarter({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <defs>
+        <mask id="karter-pista">
+          <rect width="64" height="64" fill="white" />
+          <line x1="38.4" y1="33.9" x2="41.1" y2="37.8" stroke="black" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="42.7" y1="40.1" x2="45.1" y2="43.6" stroke="black" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="46.9" cy="46.2" r="1.4" fill="black" />
+        </mask>
+      </defs>
+      <line x1="13.5" y1="24" x2="17.5" y2="24" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" opacity="0.55" />
+      <line x1="9.5" y1="32" x2="17.5" y2="32" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" opacity="0.88" />
+      <line x1="14" y1="40" x2="17.5" y2="40" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" opacity="0.55" />
+      <line x1="27" y1="15.5" x2="27" y2="48.5" stroke="currentColor" strokeWidth="9" strokeLinecap="round" />
+      <line x1="27" y1="35" x2="47.5" y2="16.5" stroke="currentColor" strokeWidth="9" strokeLinecap="round" />
+      <line x1="35" y1="29" x2="48.5" y2="48.5" stroke="currentColor" strokeWidth="9.5" strokeLinecap="round" mask="url(#karter-pista)" />
+    </svg>
+  )
+}
 
 /** Cada novo módulo (veículos, locações...) entra no menu adicionando um item aqui. */
 const MENU = [
@@ -20,9 +45,9 @@ export function AppLayout() {
         <div className="flex flex-wrap items-center gap-x-9 px-4 sm:px-10">
           <div className="flex min-h-16 items-center gap-2.5">
             <span className="flex size-[2.125rem] items-center justify-center rounded-[0.625rem] bg-primary text-primary-foreground">
-              <CarFrontIcon className="size-[1.125rem]" />
+              <IconeKarter className="size-full" />
             </span>
-            <span className="font-heading text-[1.0625rem] font-bold tracking-[-0.01em]">Locadora</span>
+            <span className="font-heading text-[1.0625rem] font-bold tracking-[-0.01em]">Karter</span>
           </div>
 
           <nav aria-label="Menu principal" className="flex flex-wrap gap-1">
